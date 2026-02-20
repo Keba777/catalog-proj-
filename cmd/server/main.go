@@ -14,6 +14,7 @@ import (
 	"github.com/kaybee/catalog-proj/internal/app/product/repo"
 	"github.com/kaybee/catalog-proj/internal/app/product/usecases/apply_discount"
 	"github.com/kaybee/catalog-proj/internal/app/product/usecases/create_product"
+	"github.com/kaybee/catalog-proj/internal/app/product/usecases/update_product"
 	"github.com/kaybee/catalog-proj/internal/models/m_outbox"
 	"github.com/kaybee/catalog-proj/internal/models/m_product"
 	"github.com/kaybee/catalog-proj/internal/pkg/clock"
@@ -48,6 +49,8 @@ func main() {
 	productRepo := repo.NewProductRepo(mProduct)
 	outboxRepo := repo.NewOutboxRepo(mOutbox)
 
+	readModel := repo.NewProductReadModel(client)
+
 	committerDriver := cp_spanner.NewDriver(client)
 	pCommitter := committer.NewProductCommitter(committerDriver)
 	realClock := &clock.RealClock{}
@@ -55,7 +58,8 @@ func main() {
 	// Handlers
 	commands := grpc_product.CommandHandlers{
 		CreateProduct: create_product.NewInteractor(realClock, productRepo, outboxRepo, pCommitter),
-		ApplyDiscount: apply_discount.NewInteractor(realClock, productRepo, outboxRepo, pCommitter, nil), // Loader needed for real implementation
+		UpdateProduct: update_product.NewInteractor(realClock, productRepo, outboxRepo, pCommitter, readModel),
+		ApplyDiscount: apply_discount.NewInteractor(realClock, productRepo, outboxRepo, pCommitter, readModel),
 	}
 
 	// Server
@@ -65,7 +69,7 @@ func main() {
 	}
 
 	s := grpc.NewServer()
-	pb.RegisterProductServiceServer(s, grpc_product.NewHandler(commands, nil)) // Read model needed
+	pb.RegisterProductServiceServer(s, grpc_product.NewHandler(commands, readModel))
 	reflection.Register(s)
 
 	log.Printf("Server listening at %v", lis.Addr())
