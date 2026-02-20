@@ -134,11 +134,22 @@ func (rm *ProductReadModel) Load(ctx context.Context, id string) (*domain.Produc
 		return nil, err
 	}
 
+	var discount *domain.Discount
+	if dto.Discount != nil {
+		discount, _ = domain.NewDiscount(dto.Discount.Percentage, dto.Discount.StartDate, dto.Discount.EndDate)
+	}
+
 	// Reconstitute aggregate
 	basePrice := domain.NewMoney(dto.BasePrice.Numerator, dto.BasePrice.Denominator)
-	product := domain.NewProduct(dto.ID, dto.Name, dto.Description, dto.Category, basePrice, dto.CreatedAt)
-
-	// Set status (private field bypass for simplicity in this test task, usually use a factory)
-	// We'll use business methods to set state if possible or add a factory
-	return product, nil
+	return domain.Reconstitute(
+		dto.ID,
+		dto.Name,
+		dto.Description,
+		dto.Category,
+		basePrice,
+		domain.ProductStatus(dto.Status),
+		discount,
+		dto.CreatedAt,
+		dto.UpdatedAt,
+	), nil
 }

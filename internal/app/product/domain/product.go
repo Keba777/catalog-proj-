@@ -45,6 +45,22 @@ func NewProduct(id, name, description, category string, basePrice *Money, now ti
 	return p
 }
 
+// Reconstitute (Factory for Read Model)
+func Reconstitute(id, name, description, category string, basePrice *Money, status ProductStatus, discount *Discount, createdAt, updatedAt time.Time) *Product {
+	return &Product{
+		id:          id,
+		name:        name,
+		description: description,
+		category:    category,
+		basePrice:   basePrice,
+		discount:    discount,
+		status:      status,
+		createdAt:   createdAt,
+		updatedAt:   updatedAt,
+		changes:     NewChangeTracker(),
+	}
+}
+
 // Business Methods
 
 func (p *Product) UpdateDetails(name, description, category string, now time.Time) error {
@@ -144,6 +160,7 @@ func (p *Product) Discount() *Discount     { return p.discount }
 func (p *Product) Status() ProductStatus   { return p.status }
 func (p *Product) CreatedAt() time.Time    { return p.createdAt }
 func (p *Product) UpdatedAt() time.Time    { return p.updatedAt }
+func (p *Product) ArchivedAt() *time.Time  { return p.archivedAt }
 func (p *Product) Changes() *ChangeTracker { return p.changes }
 func (p *Product) Events() []DomainEvent   { return p.events }
 
