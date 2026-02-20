@@ -1,0 +1,111 @@
+syntax = "proto3";
+
+package product.v1;
+
+option go_package = "github.com/kaybee/catalog-proj/proto/product/v1;productpb";
+
+import "google/protobuf/timestamp.proto";
+
+service ProductService {
+    // Commands
+    rpc CreateProduct(CreateProductRequest) returns (CreateProductResponse);
+    rpc UpdateProduct(UpdateProductRequest) returns (UpdateProductResponse);
+    rpc ActivateProduct(ActivateProductRequest) returns (ActivateProductResponse);
+    rpc DeactivateProduct(DeactivateProductRequest) returns (DeactivateProductResponse);
+    rpc ApplyDiscount(ApplyDiscountRequest) returns (ApplyDiscountResponse);
+    rpc RemoveDiscount(RemoveDiscountRequest) returns (RemoveDiscountResponse);
+
+    // Queries
+    rpc GetProduct(GetProductRequest) returns (GetProductResponse);
+    rpc ListProducts(ListProductsRequest) returns (ListProductsResponse);
+}
+
+message Money {
+    string numerator = 1;
+    string denominator = 2;
+}
+
+message Discount {
+    string percentage = 1; // Decimal string
+    google.protobuf.Timestamp start_date = 2;
+    google.protobuf.Timestamp end_date = 3;
+}
+
+message Product {
+    string id = 1;
+    string name = 2;
+    string description = 3;
+    string category = 4;
+    Money base_price = 5;
+    Money effective_price = 6;
+    Discount active_discount = 7;
+    string status = 8;
+    google.protobuf.Timestamp created_at = 9;
+    google.protobuf.Timestamp updated_at = 10;
+}
+
+message CreateProductRequest {
+    string name = 1;
+    string description = 2;
+    string category = 3;
+    Money base_price = 4;
+}
+
+message CreateProductResponse {
+    string product_id = 1;
+}
+
+message UpdateProductRequest {
+    string id = 1;
+    string name = 2;
+    string description = 3;
+    string category = 4;
+}
+
+message UpdateProductResponse {}
+
+message ActivateProductRequest {
+    string id = 1;
+}
+
+message ActivateProductResponse {}
+
+message DeactivateProductRequest {
+    string id = 1;
+}
+
+message DeactivateProductResponse {}
+
+message ApplyDiscountRequest {
+    string product_id = 1;
+    string percentage = 2;
+    google.protobuf.Timestamp start_date = 3;
+    google.protobuf.Timestamp end_date = 4;
+}
+
+message ApplyDiscountResponse {}
+
+message RemoveDiscountRequest {
+    string product_id = 1;
+}
+
+message RemoveDiscountResponse {}
+
+message GetProductRequest {
+    string id = 1;
+}
+
+message GetProductResponse {
+    Product product = 1;
+}
+
+message ListProductsRequest {
+    string category = 1;
+    int32 page_size = 2;
+    string page_token = 3;
+}
+
+message ListProductsResponse {
+    repeated Product products = 1;
+    string next_page_token = 2;
+}
