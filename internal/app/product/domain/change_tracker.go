@@ -12,6 +12,11 @@ func NewChangeTracker() *ChangeTracker {
 	}
 }
 
+// Clear resets the dirty fields tracker.
+func (ct *ChangeTracker) Clear() {
+	ct.dirtyFields = make(map[string]bool)
+}
+
 // MarkDirty marks a field as dirty.
 func (ct *ChangeTracker) MarkDirty(field string) {
 	ct.dirtyFields[field] = true
