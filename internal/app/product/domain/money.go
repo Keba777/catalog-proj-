@@ -35,7 +35,7 @@ func (m *Money) Numerator() int64 {
 
 // Denominator returns the denominator of the underlying rat.
 func (m *Money) Denominator() int64 {
-	return m.value.Den().Int64()
+	return m.value.Denom().Int64()
 }
 
 // String returns a string representation of the money value.
