@@ -12,16 +12,24 @@ import (
 	"github.com/kaybee/catalog-proj/internal/app/product/contracts"
 	"github.com/kaybee/catalog-proj/internal/app/product/domain"
 	"github.com/kaybee/catalog-proj/internal/app/product/queries"
+	"github.com/kaybee/catalog-proj/internal/app/product/usecases/activate_product"
 	"github.com/kaybee/catalog-proj/internal/app/product/usecases/apply_discount"
+	"github.com/kaybee/catalog-proj/internal/app/product/usecases/archive_product"
 	"github.com/kaybee/catalog-proj/internal/app/product/usecases/create_product"
+	"github.com/kaybee/catalog-proj/internal/app/product/usecases/deactivate_product"
+	"github.com/kaybee/catalog-proj/internal/app/product/usecases/remove_discount"
 	"github.com/kaybee/catalog-proj/internal/app/product/usecases/update_product"
 	pb "github.com/kaybee/catalog-proj/proto/product/v1"
 )
 
 type CommandHandlers struct {
-	CreateProduct *create_product.Interactor
-	UpdateProduct *update_product.Interactor
-	ApplyDiscount *apply_discount.Interactor
+	CreateProduct     *create_product.Interactor
+	UpdateProduct     *update_product.Interactor
+	ApplyDiscount     *apply_discount.Interactor
+	ActivateProduct   *activate_product.Interactor
+	DeactivateProduct *deactivate_product.Interactor
+	RemoveDiscount    *remove_discount.Interactor
+	ArchiveProduct    *archive_product.Interactor
 }
 
 type Handler struct {
@@ -59,6 +67,9 @@ func (h *Handler) CreateProduct(ctx context.Context, req *pb.CreateProductReques
 
 func (h *Handler) ApplyDiscount(ctx context.Context, req *pb.ApplyDiscountRequest) (*pb.ApplyDiscountResponse, error) {
 	percentage, _ := new(big.Rat).SetString(req.Percentage)
+	if percentage != nil {
+		percentage.Quo(percentage, big.NewRat(100, 1))
+	}
 
 	appReq := apply_discount.Request{
 		ProductID:  req.ProductId,
@@ -72,6 +83,34 @@ func (h *Handler) ApplyDiscount(ctx context.Context, req *pb.ApplyDiscountReques
 	}
 
 	return &pb.ApplyDiscountResponse{}, nil
+}
+
+func (h *Handler) ActivateProduct(ctx context.Context, req *pb.ActivateProductRequest) (*pb.ActivateProductResponse, error) {
+	if err := h.commands.ActivateProduct.Execute(ctx, req.Id); err != nil {
+		return nil, mapDomainError(err)
+	}
+	return &pb.ActivateProductResponse{}, nil
+}
+
+func (h *Handler) DeactivateProduct(ctx context.Context, req *pb.DeactivateProductRequest) (*pb.DeactivateProductResponse, error) {
+	if err := h.commands.DeactivateProduct.Execute(ctx, req.Id); err != nil {
+		return nil, mapDomainError(err)
+	}
+	return &pb.DeactivateProductResponse{}, nil
+}
+
+func (h *Handler) RemoveDiscount(ctx context.Context, req *pb.RemoveDiscountRequest) (*pb.RemoveDiscountResponse, error) {
+	if err := h.commands.RemoveDiscount.Execute(ctx, req.ProductId); err != nil {
+		return nil, mapDomainError(err)
+	}
+	return &pb.RemoveDiscountResponse{}, nil
+}
+
+func (h *Handler) ArchiveProduct(ctx context.Context, req *pb.ArchiveProductRequest) (*pb.ArchiveProductResponse, error) {
+	if err := h.commands.ArchiveProduct.Execute(ctx, req.ProductId); err != nil {
+		return nil, mapDomainError(err)
+	}
+	return &pb.ArchiveProductResponse{}, nil
 }
 
 func (h *Handler) parsePrice(m *pb.Money) (int64, int64) {

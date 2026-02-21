@@ -12,8 +12,12 @@ import (
 	"google.golang.org/grpc/reflection"
 
 	"github.com/kaybee/catalog-proj/internal/app/product/repo"
+	"github.com/kaybee/catalog-proj/internal/app/product/usecases/activate_product"
 	"github.com/kaybee/catalog-proj/internal/app/product/usecases/apply_discount"
+	"github.com/kaybee/catalog-proj/internal/app/product/usecases/archive_product"
 	"github.com/kaybee/catalog-proj/internal/app/product/usecases/create_product"
+	"github.com/kaybee/catalog-proj/internal/app/product/usecases/deactivate_product"
+	"github.com/kaybee/catalog-proj/internal/app/product/usecases/remove_discount"
 	"github.com/kaybee/catalog-proj/internal/app/product/usecases/update_product"
 	"github.com/kaybee/catalog-proj/internal/models/m_outbox"
 	"github.com/kaybee/catalog-proj/internal/models/m_product"
@@ -28,6 +32,10 @@ func main() {
 	port := os.Getenv("PORT")
 	if port == "" {
 		port = "50051"
+	}
+
+	if os.Getenv("SPANNER_EMULATOR_HOST") == "" {
+		_ = os.Setenv("SPANNER_EMULATOR_HOST", "localhost:9010")
 	}
 
 	spannerDSN := os.Getenv("SPANNER_DSN")
@@ -57,9 +65,13 @@ func main() {
 
 	// Handlers
 	commands := grpc_product.CommandHandlers{
-		CreateProduct: create_product.NewInteractor(realClock, productRepo, outboxRepo, pCommitter),
-		UpdateProduct: update_product.NewInteractor(realClock, productRepo, outboxRepo, pCommitter, readModel),
-		ApplyDiscount: apply_discount.NewInteractor(realClock, productRepo, outboxRepo, pCommitter, readModel),
+		CreateProduct:     create_product.NewInteractor(realClock, productRepo, outboxRepo, pCommitter),
+		UpdateProduct:     update_product.NewInteractor(realClock, productRepo, outboxRepo, pCommitter, readModel),
+		ApplyDiscount:     apply_discount.NewInteractor(realClock, productRepo, outboxRepo, pCommitter, readModel),
+		ActivateProduct:   activate_product.NewInteractor(realClock, productRepo, outboxRepo, pCommitter, readModel),
+		DeactivateProduct: deactivate_product.NewInteractor(realClock, productRepo, outboxRepo, pCommitter, readModel),
+		RemoveDiscount:    remove_discount.NewInteractor(realClock, productRepo, outboxRepo, pCommitter, readModel),
+		ArchiveProduct:    archive_product.NewInteractor(realClock, productRepo, outboxRepo, pCommitter, readModel),
 	}
 
 	// Server

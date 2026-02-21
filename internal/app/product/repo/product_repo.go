@@ -49,7 +49,7 @@ func (r *ProductRepo) UpdateMut(p *domain.Product) *spanner.Mutation {
 	}
 	if p.Changes().Dirty(domain.FieldDiscount) {
 		if d := p.Discount(); d != nil {
-			updates[m_product.DiscountPercent] = d.Percentage().FloatString(10)
+			updates[m_product.DiscountPercent] = d.Percentage()
 			updates[m_product.DiscountStartDate] = d.StartDate()
 			updates[m_product.DiscountEndDate] = d.EndDate()
 		} else {
@@ -57,6 +57,9 @@ func (r *ProductRepo) UpdateMut(p *domain.Product) *spanner.Mutation {
 			updates[m_product.DiscountStartDate] = spanner.NullTime{}
 			updates[m_product.DiscountEndDate] = spanner.NullTime{}
 		}
+	}
+	if p.Changes().Dirty(domain.FieldArchivedAt) {
+		updates[m_product.ArchivedAt] = p.ArchivedAt()
 	}
 
 	if len(updates) == 0 {

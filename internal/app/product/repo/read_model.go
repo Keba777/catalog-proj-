@@ -3,7 +3,7 @@ package repo
 import (
 	"context"
 	"fmt"
-	"math/big"
+	"strings"
 	"time"
 
 	"cloud.google.com/go/spanner"
@@ -27,7 +27,7 @@ func (rm *ProductReadModel) GetProduct(ctx context.Context, id string) (*queries
 		m_product.ProductID, m_product.Name, m_product.Description, m_product.Category,
 		m_product.BasePriceNumerator, m_product.BasePriceDenominator,
 		m_product.DiscountPercent, m_product.DiscountStartDate, m_product.DiscountEndDate,
-		m_product.Status, m_product.CreatedAt, m_product.UpdatedAt,
+		m_product.Status, m_product.CreatedAt, m_product.UpdatedAt, m_product.ArchivedAt,
 	})
 	if err != nil {
 		if spanner.ErrCode(err) == codes.NotFound {
@@ -40,7 +40,13 @@ func (rm *ProductReadModel) GetProduct(ctx context.Context, id string) (*queries
 }
 
 func (rm *ProductReadModel) ListProducts(ctx context.Context, category string, pageSize int, pageToken string) ([]*queries.ProductDTO, string, error) {
-	stmt := spanner.NewStatement(fmt.Sprintf("SELECT * FROM %s WHERE category = @category LIMIT @limit", m_product.Table))
+	cols := []string{
+		m_product.ProductID, m_product.Name, m_product.Description, m_product.Category,
+		m_product.BasePriceNumerator, m_product.BasePriceDenominator,
+		m_product.DiscountPercent, m_product.DiscountStartDate, m_product.DiscountEndDate,
+		m_product.Status, m_product.CreatedAt, m_product.UpdatedAt, m_product.ArchivedAt,
+	}
+	stmt := spanner.NewStatement(fmt.Sprintf("SELECT %s FROM %s WHERE category = @category AND status = 'ACTIVE' LIMIT @limit", strings.Join(cols, ", "), m_product.Table))
 	stmt.Params["category"] = category
 	stmt.Params["limit"] = pageSize
 
@@ -70,15 +76,15 @@ func (rm *ProductReadModel) rowToDTO(row *spanner.Row) (*queries.ProductDTO, err
 	var id, name, category, status string
 	var description spanner.NullString
 	var basePriceNum, basePriceDen int64
-	var discountPercent spanner.NullString
-	var discountStart, discountEnd spanner.NullTime
+	var discountPercent spanner.NullNumeric
+	var discountStart, discountEnd, archivedAt spanner.NullTime
 	var createdAt, updatedAt time.Time
 
 	err := row.Columns(
 		&id, &name, &description, &category,
 		&basePriceNum, &basePriceDen,
 		&discountPercent, &discountStart, &discountEnd,
-		&status, &createdAt, &updatedAt,
+		&status, &createdAt, &updatedAt, &archivedAt,
 	)
 	if err != nil {
 		return nil, err
@@ -99,12 +105,16 @@ func (rm *ProductReadModel) rowToDTO(row *spanner.Row) (*queries.ProductDTO, err
 		UpdatedAt: updatedAt,
 	}
 
+	if archivedAt.Valid {
+		dto.ArchivedAt = &archivedAt.Time
+	}
+
 	// Calculate Effective Price
 	basePrice := domain.NewMoney(basePriceNum, basePriceDen)
 	effectivePrice := basePrice
 
 	if discountPercent.Valid {
-		pct, _ := new(big.Rat).SetString(discountPercent.StringVal)
+		pct := &discountPercent.Numeric
 		dto.Discount = &queries.DiscountDTO{
 			Percentage: pct,
 			StartDate:  discountStart.Time,

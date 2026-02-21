@@ -16,6 +16,7 @@ type ProductDTO struct {
 	Status         string
 	CreatedAt      time.Time
 	UpdatedAt      time.Time
+	ArchivedAt     *time.Time
 }
 
 type PriceDTO struct {

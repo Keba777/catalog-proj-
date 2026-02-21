@@ -49,4 +49,5 @@ const (
 	FieldBasePrice   = "base_price"
 	FieldDiscount    = "discount"
 	FieldStatus      = "status"
+	FieldArchivedAt  = "archived_at"
 )

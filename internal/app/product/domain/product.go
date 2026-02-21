@@ -149,6 +149,19 @@ func (p *Product) RemoveDiscount(now time.Time) error {
 	return nil
 }
 
+func (p *Product) Archive(now time.Time) error {
+	if p.status == ProductStatusArchived {
+		return nil // Already archived
+	}
+	p.status = ProductStatusArchived
+	p.archivedAt = &now
+	p.updatedAt = now
+	p.changes.MarkDirty(FieldStatus)
+	p.changes.MarkDirty(FieldArchivedAt)
+	p.events = append(p.events, &ProductArchivedEvent{ProductID: p.id, At: now})
+	return nil
+}
+
 // Getters
 
 func (p *Product) ID() string              { return p.id }

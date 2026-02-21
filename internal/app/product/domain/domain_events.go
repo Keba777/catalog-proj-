@@ -55,3 +55,10 @@ type DiscountRemovedEvent struct {
 }
 
 func (e *DiscountRemovedEvent) OccurredAt() time.Time { return e.At }
+
+type ProductArchivedEvent struct {
+	ProductID string
+	At        time.Time
+}
+
+func (e *ProductArchivedEvent) OccurredAt() time.Time { return e.At }

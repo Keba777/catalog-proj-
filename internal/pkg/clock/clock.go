@@ -11,3 +11,11 @@ type RealClock struct{}
 func (c *RealClock) Now() time.Time {
 	return time.Now()
 }
+
+type StaticClock struct {
+	Time time.Time
+}
+
+func (c *StaticClock) Now() time.Time {
+	return c.Time
+}

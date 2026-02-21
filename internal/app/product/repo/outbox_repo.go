@@ -45,6 +45,8 @@ func (r *OutboxRepo) getEventType(event domain.DomainEvent) string {
 		return "product.discount_applied"
 	case *domain.DiscountRemovedEvent:
 		return "product.discount_removed"
+	case *domain.ProductArchivedEvent:
+		return "product.archived"
 	default:
 		return "unknown"
 	}

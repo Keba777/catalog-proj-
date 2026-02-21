@@ -14,6 +14,7 @@ service ProductService {
     rpc DeactivateProduct(DeactivateProductRequest) returns (DeactivateProductResponse);
     rpc ApplyDiscount(ApplyDiscountRequest) returns (ApplyDiscountResponse);
     rpc RemoveDiscount(RemoveDiscountRequest) returns (RemoveDiscountResponse);
+    rpc ArchiveProduct(ArchiveProductRequest) returns (ArchiveProductResponse);
 
     // Queries
     rpc GetProduct(GetProductRequest) returns (GetProductResponse);
@@ -90,6 +91,12 @@ message RemoveDiscountRequest {
 }
 
 message RemoveDiscountResponse {}
+
+message ArchiveProductRequest {
+    string product_id = 1;
+}
+
+message ArchiveProductResponse {}
 
 message GetProductRequest {
     string id = 1;
